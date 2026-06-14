@@ -10,11 +10,12 @@ import { MarkdownField } from "@/components/MarkdownField"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 
-/** Form to create a task: what you're doing + how long you expect it to take. */
+/** Form to create a task: what you're doing + how long you expect it to take (hrs + min). */
 export function TaskComposer() {
   const queryClient = useQueryClient()
   const [title, setTitle] = React.useState("")
-  const [expected, setExpected] = React.useState("")
+  const [hrs, setHrs] = React.useState("")
+  const [min, setMin] = React.useState("")
   const [description, setDescription] = React.useState("")
   const [showDesc, setShowDesc] = React.useState(false)
 
@@ -23,7 +24,8 @@ export function TaskComposer() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: tasksListOptions().queryKey })
       setTitle("")
-      setExpected("")
+      setHrs("")
+      setMin("")
       setDescription("")
       setShowDesc(false)
     },
@@ -32,10 +34,11 @@ export function TaskComposer() {
   const submit = (e: React.FormEvent) => {
     e.preventDefault()
     if (!title.trim()) return
+    const totalMinutes = (Number(hrs) || 0) * 60 + (Number(min) || 0)
     create.mutate({
       body: {
         title: title.trim(),
-        expected_minutes: expected ? Number(expected) : null,
+        expected_minutes: totalMinutes > 0 ? totalMinutes : null,
         description: description.trim(),
       },
     })
@@ -43,20 +46,31 @@ export function TaskComposer() {
 
   return (
     <form onSubmit={submit} className="flex flex-col gap-2">
-      <div className="flex gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         <Input
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           placeholder="What are you working on?"
-          className="flex-1"
+          className="min-w-48 flex-1"
         />
         <Input
           type="number"
           min={0}
-          value={expected}
-          onChange={(e) => setExpected(e.target.value)}
+          value={hrs}
+          onChange={(e) => setHrs(e.target.value)}
+          placeholder="hrs"
+          aria-label="Expected hours"
+          className="w-16"
+        />
+        <Input
+          type="number"
+          min={0}
+          max={59}
+          value={min}
+          onChange={(e) => setMin(e.target.value)}
           placeholder="min"
-          className="w-20"
+          aria-label="Expected minutes"
+          className="w-16"
         />
         <Button type="submit" disabled={!title.trim() || create.isPending}>
           <IconPlus data-icon="inline-start" />
