@@ -1,17 +1,31 @@
-/** Today's date as a local YYYY-MM-DD string (not UTC). */
-export function todayISO(): string {
-  const d = new Date()
-  const offsetMs = d.getTimezoneOffset() * 60_000
-  return new Date(d.getTime() - offsetMs).toISOString().slice(0, 10)
+/** Local YYYY-MM-DD for a given ISO timestamp. */
+export function localDayOf(iso: string): string {
+  const d = new Date(iso)
+  return new Date(d.getTime() - d.getTimezoneOffset() * 60_000)
+    .toISOString()
+    .slice(0, 10)
 }
 
-/** Human-friendly timestamp, e.g. "Jun 14, 3:42 PM". */
-export function formatDateTime(iso: string): string {
-  return new Date(iso).toLocaleString(undefined, {
-    month: "short",
-    day: "numeric",
-    hour: "numeric",
+/** Today's date as a local YYYY-MM-DD string. */
+export function todayISO(): string {
+  return localDayOf(new Date().toISOString())
+}
+
+/** 24-hour clock time, e.g. "13:10". */
+export function formatTime(iso: string): string {
+  return new Date(iso).toLocaleTimeString(undefined, {
+    hour: "2-digit",
     minute: "2-digit",
+    hour12: false,
+  })
+}
+
+/** A day heading from a YYYY-MM-DD, e.g. "Saturday, June 14". */
+export function formatDayHeading(ymd: string): string {
+  return new Date(ymd + "T00:00:00").toLocaleDateString(undefined, {
+    weekday: "long",
+    month: "long",
+    day: "numeric",
   })
 }
 

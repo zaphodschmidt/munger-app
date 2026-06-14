@@ -2,39 +2,50 @@ import { createFileRoute } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
 
 import { logsListOptions } from '@/api/@tanstack/react-query.gen'
-import { LogComposer } from '@/components/logs/LogComposer'
-import { LogItem } from '@/components/logs/LogItem'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import type { Log } from '@/api/types.gen'
+import { TimeLogInput, TimeLogTable } from '@/components/logs/TimeLog'
+import { formatDayHeading, localDayOf } from '@/lib/format'
 
 export const Route = createFileRoute('/logs')({
   component: LogsPage,
 })
 
+type DayGroup = { day: string; items: Log[] }
+
+function groupByDay(logs: Log[]): DayGroup[] {
+  const map = new Map<string, Log[]>()
+  for (const log of logs) {
+    const day = localDayOf(log.created_at)
+    const arr = map.get(day)
+    if (arr) arr.push(log)
+    else map.set(day, [log])
+  }
+  return Array.from(map.entries())
+    .sort((a, b) => (a[0] < b[0] ? 1 : -1)) // newest day first
+    .map(([day, items]) => ({
+      day,
+      items: [...items].reverse(), // chronological within the day
+    }))
+}
+
 function LogsPage() {
-  const { data: logs, isLoading } = useQuery(logsListOptions())
+  const { data: logs } = useQuery(logsListOptions())
+  const groups = groupByDay(logs ?? [])
 
   return (
-    <div className="flex flex-col gap-6">
-      <h1 className="text-2xl font-semibold">Logs</h1>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>New log</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <LogComposer />
-        </CardContent>
-      </Card>
-
-      <div className="flex flex-col gap-3">
-        {isLoading ? (
-          <p className="text-muted-foreground text-sm">Loading…</p>
-        ) : (logs ?? []).length === 0 ? (
-          <p className="text-muted-foreground text-sm">No logs yet.</p>
-        ) : (
-          (logs ?? []).map((l) => <LogItem key={l.id} log={l} />)
-        )}
-      </div>
+    <div className="flex flex-col gap-8">
+      <h1 className="text-2xl font-semibold">Time Log</h1>
+      <TimeLogInput />
+      {groups.length === 0 ? (
+        <p className="text-muted-foreground text-sm">No logs yet.</p>
+      ) : (
+        groups.map(({ day, items }) => (
+          <section key={day} className="flex flex-col gap-2">
+            <h2 className="text-lg font-semibold">{formatDayHeading(day)}</h2>
+            <TimeLogTable logs={items} />
+          </section>
+        ))
+      )}
     </div>
   )
 }

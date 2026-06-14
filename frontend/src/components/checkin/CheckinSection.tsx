@@ -7,10 +7,9 @@ import {
   dailyAnswersPartialUpdateMutation,
 } from "@/api/@tanstack/react-query.gen"
 import type { CheckinItem } from "@/api/types.gen"
-import { MarkdownField } from "@/components/MarkdownField"
-import { Button } from "@/components/ui/button"
+import { Textarea } from "@/components/ui/textarea"
 
-function CheckinRow({
+function ReflectionRow({
   item,
   date,
   onSaved,
@@ -30,10 +29,9 @@ function CheckinRow({
     onSuccess: onSaved,
   })
 
-  const pending = create.isPending || update.isPending
-  const dirty = answer !== item.answer
-
+  // Save on blur — only when the text actually changed.
   const save = () => {
+    if (answer === item.answer) return
     if (item.answer_id) {
       update.mutate({ path: { id: item.answer_id }, body: { answer } })
     } else {
@@ -42,27 +40,20 @@ function CheckinRow({
   }
 
   return (
-    <div className="flex flex-col gap-2">
-      <span className="text-sm font-medium">{item.text}</span>
-      <MarkdownField
+    <div className="flex flex-col gap-1.5">
+      <span className="text-sm font-semibold">{item.text}</span>
+      <Textarea
         value={answer}
-        onChange={setAnswer}
-        rows={3}
-        placeholder="Your answer…"
+        onChange={(e) => setAnswer(e.target.value)}
+        onBlur={save}
+        rows={2}
+        placeholder="…"
       />
-      <div className="flex items-center gap-2">
-        <Button size="sm" onClick={save} disabled={pending || !dirty}>
-          Save
-        </Button>
-        {!dirty && item.answer ? (
-          <span className="text-muted-foreground text-xs">Saved</span>
-        ) : null}
-      </div>
     </div>
   )
 }
 
-/** The daily check-in: each active question with its answer for `date`. */
+/** The daily reflections: each active question with its answer for `date`, saved on blur. */
 export function CheckinSection({ date }: { date: string }) {
   const queryClient = useQueryClient()
   const options = checkinRetrieveOptions({ query: { date } })
@@ -83,9 +74,9 @@ export function CheckinSection({ date }: { date: string }) {
   }
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-4">
       {data.map((item) => (
-        <CheckinRow
+        <ReflectionRow
           key={item.question_id}
           item={item}
           date={date}

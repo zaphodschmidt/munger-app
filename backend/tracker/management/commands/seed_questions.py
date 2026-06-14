@@ -3,11 +3,9 @@ from django.core.management.base import BaseCommand
 from tracker.models import Question
 
 STARTER_QUESTIONS = [
-    "What did you enjoy most today?",
-    "What was the hardest part of today?",
-    "What was the best decision or bet you made today?",
-    "What did you spend too much time on?",
-    "What's the one thing that would make tomorrow great?",
+    "Highest-leverage thing today",
+    "Enjoyed most",
+    "Best thing learned (and where it came from)",
 ]
 
 
