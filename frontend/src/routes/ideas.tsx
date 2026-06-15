@@ -35,7 +35,10 @@ function IdeasPage() {
         <p className="text-muted-foreground text-sm">No ideas yet.</p>
       ) : (
         groups.map(({ day, items }) => (
-          <section key={day} className="flex flex-col gap-2">
+          <section
+            key={day}
+            className="border-border bg-card flex flex-col gap-2 rounded-2xl border p-4 shadow-sm sm:p-5"
+          >
             <h2 className="text-lg font-semibold">{formatDayHeading(day)}</h2>
             <IdeaTable ideas={items} />
           </section>

@@ -20,7 +20,7 @@ export const Route = createFileRoute('/')({
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="flex flex-col gap-3">
+    <section className="border-border bg-card flex flex-col gap-3 rounded-2xl border p-4 shadow-sm sm:p-5">
       <h2 className="text-lg font-semibold tracking-tight">{title}</h2>
       {children}
     </section>
@@ -41,8 +41,8 @@ function Today() {
   const done = dayTasks.filter((t) => t.status === 'done')
 
   return (
-    <div className="flex flex-col gap-8">
-      <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-5">
+      <div className="border-border bg-card flex flex-col gap-2 rounded-2xl border p-4 shadow-sm sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h1 className="text-2xl font-semibold">{isToday ? 'Today' : 'Day'}</h1>
           <DayNavigator date={date} onChange={setDate} />
