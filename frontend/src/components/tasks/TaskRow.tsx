@@ -7,9 +7,10 @@ import {
   tasksPartialUpdateMutation,
 } from "@/api/@tanstack/react-query.gen"
 import type { Task } from "@/api/types.gen"
+import { PriorityBadge } from "@/components/tasks/PrioritySelect"
 import { formatMinutes } from "@/lib/format"
 
-/** Compact checkbox todo row: "[ ] title – 30m", strikethrough when done. */
+/** Compact checkbox todo row: "[ ] title – 30m", with a priority badge. */
 export function TaskRow({ task }: { task: Task }) {
   const queryClient = useQueryClient()
   const invalidate = () =>
@@ -51,10 +52,11 @@ export function TaskRow({ task }: { task: Task }) {
           </span>
         ) : null}
       </span>
+      <PriorityBadge value={task.priority} className="ml-auto" />
       <button
         type="button"
         aria-label="Delete todo"
-        className="text-muted-foreground hover:text-destructive ml-auto opacity-0 transition-opacity group-hover:opacity-100"
+        className="text-muted-foreground hover:text-destructive opacity-0 transition-opacity group-hover:opacity-100"
         onClick={() => destroy.mutate({ path: { id: task.id } })}
       >
         <IconTrash className="size-4" />

@@ -1,6 +1,6 @@
 from rest_framework import serializers
 
-from .models import DailyAnswer, Log, Question, Task
+from .models import DailyAnswer, Idea, Log, Question, Task
 
 
 class TaskSerializer(serializers.ModelSerializer):
@@ -13,19 +13,20 @@ class TaskSerializer(serializers.ModelSerializer):
             "expected_minutes",
             "actual_minutes",
             "status",
+            "priority",
             "started_at",
             "completed_at",
             "created_at",
             "updated_at",
         ]
-        read_only_fields = ["created_at", "updated_at"]
+        read_only_fields = ["updated_at"]
 
 
 class LogSerializer(serializers.ModelSerializer):
     class Meta:
         model = Log
         fields = ["id", "body", "created_at", "updated_at"]
-        read_only_fields = ["created_at", "updated_at"]
+        read_only_fields = ["updated_at"]
 
 
 class QuestionSerializer(serializers.ModelSerializer):
@@ -50,6 +51,13 @@ class DailyAnswerSerializer(serializers.ModelSerializer):
             "updated_at",
         ]
         read_only_fields = ["created_at", "updated_at"]
+
+
+class IdeaSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Idea
+        fields = ["id", "content", "source", "created_at", "updated_at"]
+        read_only_fields = ["updated_at"]
 
 
 class CheckinItemSerializer(serializers.Serializer):

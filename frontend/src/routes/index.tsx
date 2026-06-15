@@ -4,12 +4,17 @@ import type { ReactNode } from 'react'
 
 import { tasksListOptions } from '@/api/@tanstack/react-query.gen'
 import { CheckinSection } from '@/components/checkin/CheckinSection'
+import { DayNavigator } from '@/components/DayNavigator'
+import { IdeaLog } from '@/components/ideas/IdeaLog'
 import { TimeLog } from '@/components/logs/TimeLog'
 import { TaskComposer } from '@/components/tasks/TaskComposer'
 import { TaskRow } from '@/components/tasks/TaskRow'
 import { formatDayHeading, localDayOf, todayISO } from '@/lib/format'
 
 export const Route = createFileRoute('/')({
+  validateSearch: (search: Record<string, unknown>): { date?: string } => ({
+    date: typeof search.date === 'string' ? search.date : undefined,
+  }),
   component: Today,
 })
 
@@ -23,17 +28,25 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 }
 
 function Today() {
-  const date = todayISO()
+  const { date: dateParam } = Route.useSearch()
+  const navigate = Route.useNavigate()
+  const date = dateParam ?? todayISO()
+  const isToday = date === todayISO()
+  const setDate = (d: string) =>
+    navigate({ search: d === todayISO() ? {} : { date: d } })
+
   const { data: tasks } = useQuery(tasksListOptions())
-  const todos = (tasks ?? []).filter((t) => t.status !== 'done')
-  const doneToday = (tasks ?? []).filter(
-    (t) => t.status === 'done' && t.completed_at && localDayOf(t.completed_at) === date
-  )
+  const dayTasks = (tasks ?? []).filter((t) => localDayOf(t.created_at) === date)
+  const todos = dayTasks.filter((t) => t.status !== 'done')
+  const done = dayTasks.filter((t) => t.status === 'done')
 
   return (
     <div className="flex flex-col gap-8">
-      <div>
-        <h1 className="text-2xl font-semibold">Today</h1>
+      <div className="flex flex-col gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h1 className="text-2xl font-semibold">{isToday ? 'Today' : 'Day'}</h1>
+          <DayNavigator date={date} onChange={setDate} />
+        </div>
         <p className="text-muted-foreground text-sm">{formatDayHeading(date)}</p>
       </div>
 
@@ -42,21 +55,25 @@ function Today() {
       </Section>
 
       <Section title="Todos">
-        <TaskComposer />
+        <TaskComposer day={date} />
         <div className="flex flex-col">
-          {todos.length === 0 && doneToday.length === 0 ? (
+          {todos.length === 0 && done.length === 0 ? (
             <p className="text-muted-foreground text-sm">Nothing yet.</p>
           ) : (
             <>
               {todos.map((t) => (
                 <TaskRow key={t.id} task={t} />
               ))}
-              {doneToday.map((t) => (
+              {done.map((t) => (
                 <TaskRow key={t.id} task={t} />
               ))}
             </>
           )}
         </div>
+      </Section>
+
+      <Section title="Ideas">
+        <IdeaLog day={date} />
       </Section>
 
       <Section title="Reflections">

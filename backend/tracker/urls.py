@@ -4,6 +4,7 @@ from rest_framework.routers import DefaultRouter
 from .views import (
     CheckinView,
     DailyAnswerViewSet,
+    IdeaViewSet,
     LogViewSet,
     QuestionViewSet,
     TaskViewSet,
@@ -12,6 +13,7 @@ from .views import (
 router = DefaultRouter()
 router.register(r"tasks", TaskViewSet)
 router.register(r"logs", LogViewSet)
+router.register(r"ideas", IdeaViewSet)
 router.register(r"questions", QuestionViewSet)
 router.register(r"daily-answers", DailyAnswerViewSet)
 

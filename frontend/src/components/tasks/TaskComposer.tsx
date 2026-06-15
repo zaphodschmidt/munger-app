@@ -2,20 +2,28 @@ import * as React from "react"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { IconPlus } from "@tabler/icons-react"
 
+import type { PriorityEnum } from "@/api/types.gen"
 import {
   tasksCreateMutation,
   tasksListOptions,
 } from "@/api/@tanstack/react-query.gen"
 import { MarkdownField } from "@/components/MarkdownField"
+import { PrioritySelect } from "@/components/tasks/PrioritySelect"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { dateTimeOnDayISO, todayISO } from "@/lib/format"
+import { DEFAULT_PRIORITY } from "@/lib/priority"
 
-/** Form to create a task: what you're doing + how long you expect it to take (hrs + min). */
-export function TaskComposer() {
+/**
+ * Form to create a task: title + expected time (hrs + min) + Eisenhower
+ * priority. When `day` is a past date, the task is backfilled onto that day.
+ */
+export function TaskComposer({ day }: { day?: string }) {
   const queryClient = useQueryClient()
   const [title, setTitle] = React.useState("")
   const [hrs, setHrs] = React.useState("")
   const [min, setMin] = React.useState("")
+  const [priority, setPriority] = React.useState<PriorityEnum>(DEFAULT_PRIORITY)
   const [description, setDescription] = React.useState("")
   const [showDesc, setShowDesc] = React.useState(false)
 
@@ -26,6 +34,7 @@ export function TaskComposer() {
       setTitle("")
       setHrs("")
       setMin("")
+      setPriority(DEFAULT_PRIORITY)
       setDescription("")
       setShowDesc(false)
     },
@@ -35,11 +44,14 @@ export function TaskComposer() {
     e.preventDefault()
     if (!title.trim()) return
     const totalMinutes = (Number(hrs) || 0) * 60 + (Number(min) || 0)
+    const backfill = day && day !== todayISO()
     create.mutate({
       body: {
         title: title.trim(),
         expected_minutes: totalMinutes > 0 ? totalMinutes : null,
+        priority,
         description: description.trim(),
+        ...(backfill ? { created_at: dateTimeOnDayISO(day) } : {}),
       },
     })
   }
@@ -76,6 +88,10 @@ export function TaskComposer() {
           <IconPlus data-icon="inline-start" />
           Add
         </Button>
+      </div>
+      <div className="flex items-center gap-2">
+        <span className="text-muted-foreground text-xs">Priority</span>
+        <PrioritySelect value={priority} onChange={setPriority} />
       </div>
       {showDesc ? (
         <MarkdownField

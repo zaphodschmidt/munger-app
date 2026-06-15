@@ -2,7 +2,7 @@
 
 import type { Client, Options as Options2, TDataShape } from './client';
 import { client } from './client.gen';
-import type { CheckinRetrieveData, CheckinRetrieveResponses, DailyAnswersCreateData, DailyAnswersCreateResponses, DailyAnswersDestroyData, DailyAnswersDestroyResponses, DailyAnswersListData, DailyAnswersListResponses, DailyAnswersPartialUpdateData, DailyAnswersPartialUpdateResponses, DailyAnswersRetrieveData, DailyAnswersRetrieveResponses, DailyAnswersUpdateData, DailyAnswersUpdateResponses, LogsCreateData, LogsCreateResponses, LogsDestroyData, LogsDestroyResponses, LogsListData, LogsListResponses, LogsPartialUpdateData, LogsPartialUpdateResponses, LogsRetrieveData, LogsRetrieveResponses, LogsUpdateData, LogsUpdateResponses, QuestionsCreateData, QuestionsCreateResponses, QuestionsDestroyData, QuestionsDestroyResponses, QuestionsListData, QuestionsListResponses, QuestionsPartialUpdateData, QuestionsPartialUpdateResponses, QuestionsRetrieveData, QuestionsRetrieveResponses, QuestionsUpdateData, QuestionsUpdateResponses, TasksCreateData, TasksCreateResponses, TasksDestroyData, TasksDestroyResponses, TasksListData, TasksListResponses, TasksPartialUpdateData, TasksPartialUpdateResponses, TasksRetrieveData, TasksRetrieveResponses, TasksUpdateData, TasksUpdateResponses } from './types.gen';
+import type { CheckinRetrieveData, CheckinRetrieveResponses, DailyAnswersCreateData, DailyAnswersCreateResponses, DailyAnswersDestroyData, DailyAnswersDestroyResponses, DailyAnswersListData, DailyAnswersListResponses, DailyAnswersPartialUpdateData, DailyAnswersPartialUpdateResponses, DailyAnswersRetrieveData, DailyAnswersRetrieveResponses, DailyAnswersUpdateData, DailyAnswersUpdateResponses, IdeasCreateData, IdeasCreateResponses, IdeasDestroyData, IdeasDestroyResponses, IdeasListData, IdeasListResponses, IdeasPartialUpdateData, IdeasPartialUpdateResponses, IdeasRetrieveData, IdeasRetrieveResponses, IdeasUpdateData, IdeasUpdateResponses, LogsCreateData, LogsCreateResponses, LogsDestroyData, LogsDestroyResponses, LogsListData, LogsListResponses, LogsPartialUpdateData, LogsPartialUpdateResponses, LogsRetrieveData, LogsRetrieveResponses, LogsUpdateData, LogsUpdateResponses, QuestionsCreateData, QuestionsCreateResponses, QuestionsDestroyData, QuestionsDestroyResponses, QuestionsListData, QuestionsListResponses, QuestionsPartialUpdateData, QuestionsPartialUpdateResponses, QuestionsRetrieveData, QuestionsRetrieveResponses, QuestionsUpdateData, QuestionsUpdateResponses, TasksCreateData, TasksCreateResponses, TasksDestroyData, TasksDestroyResponses, TasksListData, TasksListResponses, TasksPartialUpdateData, TasksPartialUpdateResponses, TasksRetrieveData, TasksRetrieveResponses, TasksUpdateData, TasksUpdateResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean> = Options2<TData, ThrowOnError> & {
     /**
@@ -99,6 +99,78 @@ export const dailyAnswersUpdate = <ThrowOnError extends boolean = false>(options
             type: 'apiKey'
         }, { scheme: 'basic', type: 'http' }],
     url: '/api/daily-answers/{id}/',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+export const ideasList = <ThrowOnError extends boolean = false>(options?: Options<IdeasListData, ThrowOnError>) => (options?.client ?? client).get<IdeasListResponses, unknown, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'sessionid',
+            type: 'apiKey'
+        }, { scheme: 'basic', type: 'http' }],
+    url: '/api/ideas/',
+    ...options
+});
+
+export const ideasCreate = <ThrowOnError extends boolean = false>(options: Options<IdeasCreateData, ThrowOnError>) => (options.client ?? client).post<IdeasCreateResponses, unknown, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'sessionid',
+            type: 'apiKey'
+        }, { scheme: 'basic', type: 'http' }],
+    url: '/api/ideas/',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+export const ideasDestroy = <ThrowOnError extends boolean = false>(options: Options<IdeasDestroyData, ThrowOnError>) => (options.client ?? client).delete<IdeasDestroyResponses, unknown, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'sessionid',
+            type: 'apiKey'
+        }, { scheme: 'basic', type: 'http' }],
+    url: '/api/ideas/{id}/',
+    ...options
+});
+
+export const ideasRetrieve = <ThrowOnError extends boolean = false>(options: Options<IdeasRetrieveData, ThrowOnError>) => (options.client ?? client).get<IdeasRetrieveResponses, unknown, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'sessionid',
+            type: 'apiKey'
+        }, { scheme: 'basic', type: 'http' }],
+    url: '/api/ideas/{id}/',
+    ...options
+});
+
+export const ideasPartialUpdate = <ThrowOnError extends boolean = false>(options: Options<IdeasPartialUpdateData, ThrowOnError>) => (options.client ?? client).patch<IdeasPartialUpdateResponses, unknown, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'sessionid',
+            type: 'apiKey'
+        }, { scheme: 'basic', type: 'http' }],
+    url: '/api/ideas/{id}/',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+export const ideasUpdate = <ThrowOnError extends boolean = false>(options: Options<IdeasUpdateData, ThrowOnError>) => (options.client ?? client).put<IdeasUpdateResponses, unknown, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'sessionid',
+            type: 'apiKey'
+        }, { scheme: 'basic', type: 'http' }],
+    url: '/api/ideas/{id}/',
     ...options,
     headers: {
         'Content-Type': 'application/json',
