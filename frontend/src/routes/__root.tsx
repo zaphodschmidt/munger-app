@@ -18,6 +18,9 @@ const RootLayout = () => (
         <Link to="/logs" className={navLinkClass}>
           Logs
         </Link>
+        <Link to="/ideas" className={navLinkClass}>
+          Ideas
+        </Link>
         <Link to="/questions" className={navLinkClass}>
           Questions
         </Link>

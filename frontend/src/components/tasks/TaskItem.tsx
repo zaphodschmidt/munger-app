@@ -7,13 +7,15 @@ import {
   tasksListOptions,
   tasksPartialUpdateMutation,
 } from "@/api/@tanstack/react-query.gen"
-import type { Task } from "@/api/types.gen"
+import type { PriorityEnum, Task } from "@/api/types.gen"
 import { Markdown } from "@/components/Markdown"
 import { MarkdownField } from "@/components/MarkdownField"
+import { PriorityBadge, PrioritySelect } from "@/components/tasks/PrioritySelect"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { formatMinutes } from "@/lib/format"
+import { DEFAULT_PRIORITY } from "@/lib/priority"
 
 const STATUS_LABELS: Record<string, string> = {
   todo: "To do",
@@ -31,6 +33,9 @@ export function TaskItem({ task }: { task: Task }) {
   )
   const [actual, setActual] = React.useState(task.actual_minutes?.toString() ?? "")
   const [description, setDescription] = React.useState(task.description ?? "")
+  const [priority, setPriority] = React.useState<PriorityEnum>(
+    task.priority ?? DEFAULT_PRIORITY
+  )
 
   const invalidate = () =>
     queryClient.invalidateQueries({ queryKey: tasksListOptions().queryKey })
@@ -56,6 +61,7 @@ export function TaskItem({ task }: { task: Task }) {
         title: title.trim() || task.title,
         expected_minutes: expected ? Number(expected) : null,
         actual_minutes: actual ? Number(actual) : null,
+        priority,
         description,
       },
     })
@@ -86,6 +92,7 @@ export function TaskItem({ task }: { task: Task }) {
             <Badge variant="secondary">
               {STATUS_LABELS[task.status ?? "todo"]}
             </Badge>
+            <PriorityBadge value={task.priority} />
           </div>
           {(task.expected_minutes != null || task.actual_minutes != null) && (
             <div className="text-muted-foreground mt-0.5 text-xs">
@@ -145,6 +152,10 @@ export function TaskItem({ task }: { task: Task }) {
               onChange={(e) => setActual(e.target.value)}
               placeholder="actual min"
             />
+          </div>
+          <div className="flex items-center gap-2">
+            <span className="text-muted-foreground text-xs">Priority</span>
+            <PrioritySelect value={priority} onChange={setPriority} />
           </div>
           <MarkdownField
             value={description}

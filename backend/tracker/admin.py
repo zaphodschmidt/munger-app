@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import DailyAnswer, Log, Question, Task
+from .models import DailyAnswer, Idea, Log, Question, Task
 
 
 @admin.register(Task)
@@ -33,3 +33,9 @@ class DailyAnswerAdmin(admin.ModelAdmin):
     list_display = ("date", "question", "updated_at")
     list_filter = ("date", "question")
     search_fields = ("answer",)
+
+
+@admin.register(Idea)
+class IdeaAdmin(admin.ModelAdmin):
+    list_display = ("__str__", "source", "created_at")
+    search_fields = ("content", "source")

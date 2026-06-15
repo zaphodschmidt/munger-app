@@ -28,13 +28,27 @@ export type DailyAnswer = {
     readonly updated_at: string;
 };
 
+export type Idea = {
+    readonly id: number;
+    /**
+     * The idea.
+     */
+    content: string;
+    /**
+     * Where you heard it / what you were doing when the idea came.
+     */
+    source: string;
+    created_at?: string;
+    readonly updated_at: string;
+};
+
 export type Log = {
     readonly id: number;
     /**
      * Markdown supported.
      */
     body: string;
-    readonly created_at: string;
+    created_at?: string;
     readonly updated_at: string;
 };
 
@@ -51,13 +65,27 @@ export type PatchedDailyAnswer = {
     readonly updated_at?: string;
 };
 
+export type PatchedIdea = {
+    readonly id?: number;
+    /**
+     * The idea.
+     */
+    content?: string;
+    /**
+     * Where you heard it / what you were doing when the idea came.
+     */
+    source?: string;
+    created_at?: string;
+    readonly updated_at?: string;
+};
+
 export type PatchedLog = {
     readonly id?: number;
     /**
      * Markdown supported.
      */
     body?: string;
-    readonly created_at?: string;
+    created_at?: string;
     readonly updated_at?: string;
 };
 
@@ -85,11 +113,28 @@ export type PatchedTask = {
      */
     actual_minutes?: number | null;
     status?: StatusEnum;
+    /**
+     * Eisenhower matrix quadrant.
+     *
+     * * `urgent_important` - Urgent & Important
+     * * `urgent_not_important` - Urgent, Not Important
+     * * `not_urgent_important` - Not Urgent, Important
+     * * `not_urgent_not_important` - Not Urgent, Not Important
+     */
+    priority?: PriorityEnum;
     started_at?: string | null;
     completed_at?: string | null;
-    readonly created_at?: string;
+    created_at?: string;
     readonly updated_at?: string;
 };
+
+/**
+ * * `urgent_important` - Urgent & Important
+ * * `urgent_not_important` - Urgent, Not Important
+ * * `not_urgent_important` - Not Urgent, Important
+ * * `not_urgent_not_important` - Not Urgent, Not Important
+ */
+export type PriorityEnum = 'urgent_important' | 'urgent_not_important' | 'not_urgent_important' | 'not_urgent_not_important';
 
 export type Question = {
     readonly id: number;
@@ -122,9 +167,18 @@ export type Task = {
      */
     actual_minutes?: number | null;
     status?: StatusEnum;
+    /**
+     * Eisenhower matrix quadrant.
+     *
+     * * `urgent_important` - Urgent & Important
+     * * `urgent_not_important` - Urgent, Not Important
+     * * `not_urgent_important` - Not Urgent, Important
+     * * `not_urgent_not_important` - Not Urgent, Not Important
+     */
+    priority?: PriorityEnum;
     started_at?: string | null;
     completed_at?: string | null;
-    readonly created_at: string;
+    created_at?: string;
     readonly updated_at: string;
 };
 
@@ -137,11 +191,24 @@ export type DailyAnswerWritable = {
     answer?: string;
 };
 
+export type IdeaWritable = {
+    /**
+     * The idea.
+     */
+    content: string;
+    /**
+     * Where you heard it / what you were doing when the idea came.
+     */
+    source: string;
+    created_at?: string;
+};
+
 export type LogWritable = {
     /**
      * Markdown supported.
      */
     body: string;
+    created_at?: string;
 };
 
 export type PatchedDailyAnswerWritable = {
@@ -153,11 +220,24 @@ export type PatchedDailyAnswerWritable = {
     answer?: string;
 };
 
+export type PatchedIdeaWritable = {
+    /**
+     * The idea.
+     */
+    content?: string;
+    /**
+     * Where you heard it / what you were doing when the idea came.
+     */
+    source?: string;
+    created_at?: string;
+};
+
 export type PatchedLogWritable = {
     /**
      * Markdown supported.
      */
     body?: string;
+    created_at?: string;
 };
 
 export type PatchedQuestionWritable = {
@@ -181,8 +261,18 @@ export type PatchedTaskWritable = {
      */
     actual_minutes?: number | null;
     status?: StatusEnum;
+    /**
+     * Eisenhower matrix quadrant.
+     *
+     * * `urgent_important` - Urgent & Important
+     * * `urgent_not_important` - Urgent, Not Important
+     * * `not_urgent_important` - Not Urgent, Important
+     * * `not_urgent_not_important` - Not Urgent, Not Important
+     */
+    priority?: PriorityEnum;
     started_at?: string | null;
     completed_at?: string | null;
+    created_at?: string;
 };
 
 export type QuestionWritable = {
@@ -206,8 +296,18 @@ export type TaskWritable = {
      */
     actual_minutes?: number | null;
     status?: StatusEnum;
+    /**
+     * Eisenhower matrix quadrant.
+     *
+     * * `urgent_important` - Urgent & Important
+     * * `urgent_not_important` - Urgent, Not Important
+     * * `not_urgent_important` - Not Urgent, Important
+     * * `not_urgent_not_important` - Not Urgent, Not Important
+     */
+    priority?: PriorityEnum;
     started_at?: string | null;
     completed_at?: string | null;
+    created_at?: string;
 };
 
 export type CheckinRetrieveData = {
@@ -335,6 +435,112 @@ export type DailyAnswersUpdateResponses = {
 };
 
 export type DailyAnswersUpdateResponse = DailyAnswersUpdateResponses[keyof DailyAnswersUpdateResponses];
+
+export type IdeasListData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Which field to use when ordering the results.
+         */
+        ordering?: string;
+    };
+    url: '/api/ideas/';
+};
+
+export type IdeasListResponses = {
+    200: Array<Idea>;
+};
+
+export type IdeasListResponse = IdeasListResponses[keyof IdeasListResponses];
+
+export type IdeasCreateData = {
+    body: IdeaWritable;
+    path?: never;
+    query?: never;
+    url: '/api/ideas/';
+};
+
+export type IdeasCreateResponses = {
+    201: Idea;
+};
+
+export type IdeasCreateResponse = IdeasCreateResponses[keyof IdeasCreateResponses];
+
+export type IdeasDestroyData = {
+    body?: never;
+    path: {
+        /**
+         * A unique integer value identifying this idea.
+         */
+        id: number;
+    };
+    query?: never;
+    url: '/api/ideas/{id}/';
+};
+
+export type IdeasDestroyResponses = {
+    /**
+     * No response body
+     */
+    204: void;
+};
+
+export type IdeasDestroyResponse = IdeasDestroyResponses[keyof IdeasDestroyResponses];
+
+export type IdeasRetrieveData = {
+    body?: never;
+    path: {
+        /**
+         * A unique integer value identifying this idea.
+         */
+        id: number;
+    };
+    query?: never;
+    url: '/api/ideas/{id}/';
+};
+
+export type IdeasRetrieveResponses = {
+    200: Idea;
+};
+
+export type IdeasRetrieveResponse = IdeasRetrieveResponses[keyof IdeasRetrieveResponses];
+
+export type IdeasPartialUpdateData = {
+    body?: PatchedIdeaWritable;
+    path: {
+        /**
+         * A unique integer value identifying this idea.
+         */
+        id: number;
+    };
+    query?: never;
+    url: '/api/ideas/{id}/';
+};
+
+export type IdeasPartialUpdateResponses = {
+    200: Idea;
+};
+
+export type IdeasPartialUpdateResponse = IdeasPartialUpdateResponses[keyof IdeasPartialUpdateResponses];
+
+export type IdeasUpdateData = {
+    body: IdeaWritable;
+    path: {
+        /**
+         * A unique integer value identifying this idea.
+         */
+        id: number;
+    };
+    query?: never;
+    url: '/api/ideas/{id}/';
+};
+
+export type IdeasUpdateResponses = {
+    200: Idea;
+};
+
+export type IdeasUpdateResponse = IdeasUpdateResponses[keyof IdeasUpdateResponses];
 
 export type LogsListData = {
     body?: never;

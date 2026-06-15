@@ -7,10 +7,11 @@ from rest_framework import filters, viewsets
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from .models import DailyAnswer, Log, Question, Task
+from .models import DailyAnswer, Idea, Log, Question, Task
 from .serializers import (
     CheckinItemSerializer,
     DailyAnswerSerializer,
+    IdeaSerializer,
     LogSerializer,
     QuestionSerializer,
     TaskSerializer,
@@ -28,6 +29,13 @@ class TaskViewSet(viewsets.ModelViewSet):
 class LogViewSet(viewsets.ModelViewSet):
     queryset = Log.objects.all()
     serializer_class = LogSerializer
+    filter_backends = [DjangoFilterBackend, filters.OrderingFilter]
+    ordering_fields = ["created_at", "updated_at"]
+
+
+class IdeaViewSet(viewsets.ModelViewSet):
+    queryset = Idea.objects.all()
+    serializer_class = IdeaSerializer
     filter_backends = [DjangoFilterBackend, filters.OrderingFilter]
     ordering_fields = ["created_at", "updated_at"]
 

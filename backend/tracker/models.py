@@ -1,10 +1,15 @@
 from django.db import models
+from django.utils import timezone
 
 
 class TimeStampedModel(models.Model):
-    """Abstract base that records creation and last-edit timestamps."""
+    """Abstract base that records creation and last-edit timestamps.
 
-    created_at = models.DateTimeField(auto_now_add=True)
+    `created_at` defaults to now but is settable so entries can be backfilled
+    onto a past day from the day navigator.
+    """
+
+    created_at = models.DateTimeField(default=timezone.now)
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
@@ -22,6 +27,17 @@ class Task(TimeStampedModel):
         IN_PROGRESS = "in_progress", "In progress"
         DONE = "done", "Done"
 
+    class Priority(models.TextChoices):
+        """Eisenhower matrix quadrants."""
+
+        URGENT_IMPORTANT = "urgent_important", "Urgent & Important"
+        URGENT_NOT_IMPORTANT = "urgent_not_important", "Urgent, Not Important"
+        NOT_URGENT_IMPORTANT = "not_urgent_important", "Not Urgent, Important"
+        NOT_URGENT_NOT_IMPORTANT = (
+            "not_urgent_not_important",
+            "Not Urgent, Not Important",
+        )
+
     title = models.CharField(max_length=255)
     description = models.TextField(blank=True, help_text="Markdown supported.")
     expected_minutes = models.PositiveIntegerField(
@@ -32,6 +48,12 @@ class Task(TimeStampedModel):
     )
     status = models.CharField(
         max_length=20, choices=Status.choices, default=Status.TODO
+    )
+    priority = models.CharField(
+        max_length=32,
+        choices=Priority.choices,
+        default=Priority.URGENT_IMPORTANT,
+        help_text="Eisenhower matrix quadrant.",
     )
     started_at = models.DateTimeField(null=True, blank=True)
     completed_at = models.DateTimeField(null=True, blank=True)
@@ -90,3 +112,19 @@ class DailyAnswer(TimeStampedModel):
 
     def __str__(self):
         return f"{self.date} · {self.question.text[:40]}"
+
+
+class Idea(TimeStampedModel):
+    """A captured idea, with the required source/context of where it came from."""
+
+    content = models.TextField(help_text="The idea.")
+    source = models.CharField(
+        max_length=500,
+        help_text="Where you heard it / what you were doing when the idea came.",
+    )
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return (self.content[:50] + "…") if len(self.content) > 50 else self.content

@@ -3,8 +3,8 @@
 import { type DefaultError, queryOptions, type UseMutationOptions } from '@tanstack/react-query';
 
 import { client } from '../client.gen';
-import { checkinRetrieve, dailyAnswersCreate, dailyAnswersDestroy, dailyAnswersList, dailyAnswersPartialUpdate, dailyAnswersRetrieve, dailyAnswersUpdate, logsCreate, logsDestroy, logsList, logsPartialUpdate, logsRetrieve, logsUpdate, type Options, questionsCreate, questionsDestroy, questionsList, questionsPartialUpdate, questionsRetrieve, questionsUpdate, tasksCreate, tasksDestroy, tasksList, tasksPartialUpdate, tasksRetrieve, tasksUpdate } from '../sdk.gen';
-import type { CheckinRetrieveData, CheckinRetrieveResponse, DailyAnswersCreateData, DailyAnswersCreateResponse, DailyAnswersDestroyData, DailyAnswersDestroyResponse, DailyAnswersListData, DailyAnswersListResponse, DailyAnswersPartialUpdateData, DailyAnswersPartialUpdateResponse, DailyAnswersRetrieveData, DailyAnswersRetrieveResponse, DailyAnswersUpdateData, DailyAnswersUpdateResponse, LogsCreateData, LogsCreateResponse, LogsDestroyData, LogsDestroyResponse, LogsListData, LogsListResponse, LogsPartialUpdateData, LogsPartialUpdateResponse, LogsRetrieveData, LogsRetrieveResponse, LogsUpdateData, LogsUpdateResponse, QuestionsCreateData, QuestionsCreateResponse, QuestionsDestroyData, QuestionsDestroyResponse, QuestionsListData, QuestionsListResponse, QuestionsPartialUpdateData, QuestionsPartialUpdateResponse, QuestionsRetrieveData, QuestionsRetrieveResponse, QuestionsUpdateData, QuestionsUpdateResponse, TasksCreateData, TasksCreateResponse, TasksDestroyData, TasksDestroyResponse, TasksListData, TasksListResponse, TasksPartialUpdateData, TasksPartialUpdateResponse, TasksRetrieveData, TasksRetrieveResponse, TasksUpdateData, TasksUpdateResponse } from '../types.gen';
+import { checkinRetrieve, dailyAnswersCreate, dailyAnswersDestroy, dailyAnswersList, dailyAnswersPartialUpdate, dailyAnswersRetrieve, dailyAnswersUpdate, ideasCreate, ideasDestroy, ideasList, ideasPartialUpdate, ideasRetrieve, ideasUpdate, logsCreate, logsDestroy, logsList, logsPartialUpdate, logsRetrieve, logsUpdate, type Options, questionsCreate, questionsDestroy, questionsList, questionsPartialUpdate, questionsRetrieve, questionsUpdate, tasksCreate, tasksDestroy, tasksList, tasksPartialUpdate, tasksRetrieve, tasksUpdate } from '../sdk.gen';
+import type { CheckinRetrieveData, CheckinRetrieveResponse, DailyAnswersCreateData, DailyAnswersCreateResponse, DailyAnswersDestroyData, DailyAnswersDestroyResponse, DailyAnswersListData, DailyAnswersListResponse, DailyAnswersPartialUpdateData, DailyAnswersPartialUpdateResponse, DailyAnswersRetrieveData, DailyAnswersRetrieveResponse, DailyAnswersUpdateData, DailyAnswersUpdateResponse, IdeasCreateData, IdeasCreateResponse, IdeasDestroyData, IdeasDestroyResponse, IdeasListData, IdeasListResponse, IdeasPartialUpdateData, IdeasPartialUpdateResponse, IdeasRetrieveData, IdeasRetrieveResponse, IdeasUpdateData, IdeasUpdateResponse, LogsCreateData, LogsCreateResponse, LogsDestroyData, LogsDestroyResponse, LogsListData, LogsListResponse, LogsPartialUpdateData, LogsPartialUpdateResponse, LogsRetrieveData, LogsRetrieveResponse, LogsUpdateData, LogsUpdateResponse, QuestionsCreateData, QuestionsCreateResponse, QuestionsDestroyData, QuestionsDestroyResponse, QuestionsListData, QuestionsListResponse, QuestionsPartialUpdateData, QuestionsPartialUpdateResponse, QuestionsRetrieveData, QuestionsRetrieveResponse, QuestionsUpdateData, QuestionsUpdateResponse, TasksCreateData, TasksCreateResponse, TasksDestroyData, TasksDestroyResponse, TasksListData, TasksListResponse, TasksPartialUpdateData, TasksPartialUpdateResponse, TasksRetrieveData, TasksRetrieveResponse, TasksUpdateData, TasksUpdateResponse } from '../types.gen';
 
 export type QueryKey<TOptions extends Options> = [
     Pick<TOptions, 'baseUrl' | 'body' | 'headers' | 'path' | 'query'> & {
@@ -136,6 +136,92 @@ export const dailyAnswersUpdateMutation = (options?: Partial<Options<DailyAnswer
     const mutationOptions: UseMutationOptions<DailyAnswersUpdateResponse, DefaultError, Options<DailyAnswersUpdateData>> = {
         mutationFn: async (fnOptions) => {
             const { data } = await dailyAnswersUpdate({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const ideasListQueryKey = (options?: Options<IdeasListData>) => createQueryKey('ideasList', options);
+
+export const ideasListOptions = (options?: Options<IdeasListData>) => queryOptions<IdeasListResponse, DefaultError, IdeasListResponse, ReturnType<typeof ideasListQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await ideasList({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: ideasListQueryKey(options)
+});
+
+export const ideasCreateMutation = (options?: Partial<Options<IdeasCreateData>>): UseMutationOptions<IdeasCreateResponse, DefaultError, Options<IdeasCreateData>> => {
+    const mutationOptions: UseMutationOptions<IdeasCreateResponse, DefaultError, Options<IdeasCreateData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await ideasCreate({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const ideasDestroyMutation = (options?: Partial<Options<IdeasDestroyData>>): UseMutationOptions<IdeasDestroyResponse, DefaultError, Options<IdeasDestroyData>> => {
+    const mutationOptions: UseMutationOptions<IdeasDestroyResponse, DefaultError, Options<IdeasDestroyData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await ideasDestroy({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const ideasRetrieveQueryKey = (options: Options<IdeasRetrieveData>) => createQueryKey('ideasRetrieve', options);
+
+export const ideasRetrieveOptions = (options: Options<IdeasRetrieveData>) => queryOptions<IdeasRetrieveResponse, DefaultError, IdeasRetrieveResponse, ReturnType<typeof ideasRetrieveQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await ideasRetrieve({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: ideasRetrieveQueryKey(options)
+});
+
+export const ideasPartialUpdateMutation = (options?: Partial<Options<IdeasPartialUpdateData>>): UseMutationOptions<IdeasPartialUpdateResponse, DefaultError, Options<IdeasPartialUpdateData>> => {
+    const mutationOptions: UseMutationOptions<IdeasPartialUpdateResponse, DefaultError, Options<IdeasPartialUpdateData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await ideasPartialUpdate({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const ideasUpdateMutation = (options?: Partial<Options<IdeasUpdateData>>): UseMutationOptions<IdeasUpdateResponse, DefaultError, Options<IdeasUpdateData>> => {
+    const mutationOptions: UseMutationOptions<IdeasUpdateResponse, DefaultError, Options<IdeasUpdateData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await ideasUpdate({
                 ...options,
                 ...fnOptions,
                 throwOnError: true

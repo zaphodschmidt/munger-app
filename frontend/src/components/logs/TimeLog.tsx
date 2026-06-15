@@ -10,14 +10,19 @@ import {
 } from "@/api/@tanstack/react-query.gen"
 import type { Log } from "@/api/types.gen"
 import { Textarea } from "@/components/ui/textarea"
-import { formatTime, localDayOf } from "@/lib/format"
+import {
+  dateTimeOnDayISO,
+  formatTime,
+  localDayOf,
+  todayISO,
+} from "@/lib/format"
 
 function invalidateLogs(queryClient: ReturnType<typeof useQueryClient>) {
   queryClient.invalidateQueries({ queryKey: logsListOptions().queryKey })
 }
 
 /** Quick single-entry box: type what you're doing, press Enter, time auto-logs. */
-export function TimeLogInput() {
+export function TimeLogInput({ day }: { day?: string }) {
   const queryClient = useQueryClient()
   const [draft, setDraft] = React.useState("")
 
@@ -30,8 +35,15 @@ export function TimeLogInput() {
   })
 
   const submit = () => {
-    const body = draft.trim()
-    if (body) create.mutate({ body: { body } })
+    const text = draft.trim()
+    if (!text) return
+    const backfill = day && day !== todayISO()
+    create.mutate({
+      body: {
+        body: text,
+        ...(backfill ? { created_at: dateTimeOnDayISO(day) } : {}),
+      },
+    })
   }
 
   return (
@@ -154,7 +166,7 @@ export function TimeLog({ day }: { day?: string }) {
 
   return (
     <div className="flex flex-col gap-3">
-      <TimeLogInput />
+      <TimeLogInput day={day} />
       <TimeLogTable logs={ordered} />
     </div>
   )
